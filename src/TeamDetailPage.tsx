@@ -2,92 +2,21 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { TEAMS_DATA } from './components/Teams/teamData';
 import { getTeamIcon } from './components/Teams/TeamCard';
+import { getRoleIcon } from './components/Teams/roleIconMap';
 import { 
   ArrowLeft, 
   ArrowRight, 
-  MapPin, 
   User, 
   Mail, 
-  Phone, 
   ChevronRight, 
-  Sparkles, 
-  RefreshCw, 
   AlertCircle,
   Quote,
-  X,
-  Globe,
-  Palette,
-  Code,
-  Megaphone,
-  Video,
-  Camera,
-  Film,
-  Clapperboard,
-  PenTool,
-  LineChart,
-  Briefcase
+  X
 } from 'lucide-react';
 import { EMPLOYEES_FLAT_DATA, getInitials } from './orgData';
 import { EMPLOYEE_IMAGE_SCALE, getEmployeeImageScale } from './employeeScaleConfig';
 
 export { EMPLOYEE_IMAGE_SCALE, getEmployeeImageScale };
-
-// Helper to determine role-based icon (e.g. Clapperboard/Film for Media Production, Globe for Web Designers/Developers)
-const getRoleIcon = (position: string, team?: string) => {
-  const p = (position || '').toLowerCase();
-  const t = (team || '').toLowerCase();
-
-  // 1. Media Production / Video / Film / Editor / Motion
-  if (
-    p.includes('media') ||
-    p.includes('production') ||
-    p.includes('video') ||
-    p.includes('film') ||
-    p.includes('movie') ||
-    p.includes('editor') ||
-    p.includes('motion') ||
-    p.includes('animation')
-  ) {
-    return Clapperboard; // Movie / Editor / Media Production icon
-  }
-
-  // 2. Web & UI/UX Design / Development
-  if (p.includes('web') || p.includes('ui') || p.includes('ux') || p.includes('frontend') || p.includes('front-end') || p.includes('site')) {
-    return Globe; // Browser / Web icon
-  }
-
-  // 3. Software & Tech Development
-  if (p.includes('code') || p.includes('dev') || p.includes('engineer') || p.includes('software') || p.includes('tech')) {
-    return Code;
-  }
-
-  // 4. Photography
-  if (p.includes('photo') || p.includes('camera')) {
-    return Camera;
-  }
-
-  // 5. Visual / Graphic Design
-  if (p.includes('art') || p.includes('design') || p.includes('graphic') || p.includes('creative') || p.includes('illustrat')) {
-    return Palette;
-  }
-
-  // 6. Content & Copywriting
-  if (p.includes('content') || p.includes('writer') || p.includes('copy')) {
-    return PenTool;
-  }
-
-  // 7. Data Analytics & Research
-  if (p.includes('data') || p.includes('analyst') || p.includes('research') || p.includes('metric')) {
-    return LineChart;
-  }
-
-  // 8. Marketing, Social Media, SEO, Growth (or team fallback)
-  if (p.includes('market') || p.includes('seo') || p.includes('social') || p.includes('brand') || p.includes('growth') || t.includes('marketing')) {
-    return Megaphone;
-  }
-
-  return Globe; // Default icon
-};
 
 interface WordPressTeamMember {
   id: number | string;
