@@ -5,6 +5,7 @@ import OurPeoplePage from './OurPeoplePage';
 import TeamDetailPage from './TeamDetailPage';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import { resolveTeamFromLocation, navigateToOurPeopleIndex } from './components/Teams/teamRouting';
 import './index.css';
 
 // Monkey-patch DOM Node methods to prevent Google Translate (and WordPress / browser extensions)
@@ -35,21 +36,20 @@ if (typeof Node !== 'undefined' && Node.prototype) {
   };
 }
 
-const TEAM_SLUGS = [
-  '/our-people/learning-team',
-  '/our-people/consultant-team',
-  '/our-people/human-strategy-team',
-  '/our-people/assistant-team',
-  '/our-people/operational-team',
-  '/our-people/marketing-team'
-];
+function getLocationSnapshot() {
+  return {
+    pathname: window.location.pathname,
+    search: window.location.search,
+    hash: window.location.hash,
+  };
+}
 
 function OurPeopleApp() {
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [locationState, setLocationState] = useState(getLocationSnapshot);
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setCurrentPath(window.location.pathname);
+      setLocationState(getLocationSnapshot());
     };
 
     window.addEventListener('popstate', handleLocationChange);
@@ -61,34 +61,28 @@ function OurPeopleApp() {
     };
   }, []);
 
-  // Robust path normalization (strips trailing slashes and query strings for comparison)
-  const normalizedCurrentPath = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
-
-  const isTeamDetailPage = TEAM_SLUGS.some((slug) => {
-    const normalizedSlug = slug.replace(/\/+$/, '');
-    return normalizedCurrentPath === normalizedSlug;
-  });
+  const activeTeam = resolveTeamFromLocation(
+    locationState.pathname,
+    locationState.search,
+    locationState.hash
+  );
 
   return (
     <div className="font-sans">
       <Navbar forceSolid={true} />
       <main>
         <AnimatePresence mode="wait">
-          {isTeamDetailPage ? (
+          {activeTeam ? (
             <motion.div
-              key={`team-detail-${normalizedCurrentPath}`}
+              key={`team-detail-${activeTeam.id}`}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.35, ease: 'easeOut' }}
             >
               <TeamDetailPage
-                slug={currentPath}
-                onNavigateBack={() => {
-                  window.history.pushState({}, '', '/our-people/');
-                  window.dispatchEvent(new Event('popstate'));
-                  window.scrollTo({ top: 0, behavior: 'instant' });
-                }}
+                slug={activeTeam.slug}
+                onNavigateBack={navigateToOurPeopleIndex}
               />
             </motion.div>
           ) : (
@@ -109,14 +103,31 @@ function OurPeopleApp() {
   );
 }
 
-const mountElement = document.getElementById('root');
+function mountOurPeopleApp() {
+  const mountElement =
+    document.getElementById('root') ||
+    document.getElementById('our-people-root') ||
+    document.getElementById('cg-our-people-root');
 
-if (mountElement) {
+  if (!mountElement) {
+    console.warn('[OurPeoplePage] Element with id="root" not found in the DOM.');
+    return;
+  }
+
+  if (mountElement.dataset.cgOurPeopleInitialized === 'true') {
+    return;
+  }
+  mountElement.dataset.cgOurPeopleInitialized = 'true';
+
   createRoot(mountElement).render(
     <StrictMode>
       <OurPeopleApp />
     </StrictMode>,
   );
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mountOurPeopleApp);
 } else {
-  console.warn('[OurPeoplePage] Element with id="root" not found in the DOM.');
+  mountOurPeopleApp();
 }

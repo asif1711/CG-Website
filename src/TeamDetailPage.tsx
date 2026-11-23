@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { TEAMS_DATA } from './components/Teams/teamData';
 import { getTeamIcon } from './components/Teams/TeamCard';
 import { getRoleIcon } from './components/Teams/roleIconMap';
+import { resolveTeamBySegment, resolveTeamFromLocation, navigateToOurPeopleIndex } from './components/Teams/teamRouting';
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -197,9 +198,10 @@ const TEAM_WP_QUERY_MAP: Record<string, string> = {
 };
 
 export default function TeamDetailPage({ slug, onNavigateBack }: TeamDetailPageProps) {
-  // Normalize slug to match with or without leading/trailing slashes
-  const normalizedSlug = slug.replace(/\/+$/, '') || '/';
-  const team = TEAMS_DATA.find((t) => t.slug === normalizedSlug) || TEAMS_DATA[0];
+  const team =
+    resolveTeamBySegment(slug) ||
+    resolveTeamFromLocation() ||
+    TEAMS_DATA[0];
   const TeamIcon = getTeamIcon(team.id);
 
   // States for WordPress API integration
@@ -312,9 +314,7 @@ export default function TeamDetailPage({ slug, onNavigateBack }: TeamDetailPageP
       onNavigateBack();
       return;
     }
-    window.history.pushState({}, '', '/our-people');
-    window.dispatchEvent(new Event('popstate'));
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    navigateToOurPeopleIndex();
   };
 
   const handleNavigateToSlug = (targetSlug: string) => {

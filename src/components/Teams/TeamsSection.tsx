@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { TEAMS_DATA } from './teamData';
 import { TeamCard, getTeamIcon } from './TeamCard';
 import { TeamInfo } from './types';
+import { navigateToSubteam } from './teamRouting';
 import { ArrowRight, UserCheck, ArrowUpRight } from 'lucide-react';
 
 interface DotGridProps {
@@ -192,12 +193,7 @@ export const TeamsSection: React.FC = () => {
   };
 
   const handleCardClick = (slug: string) => {
-    // Ensure slug has trailing slash if requested, and clear any residual hash
-    const targetUrl = slug.endsWith('/') ? slug : `${slug}/`;
-    window.history.pushState({}, '', targetUrl);
-    window.location.hash = '';
-    window.dispatchEvent(new Event('popstate'));
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    navigateToSubteam(slug);
   };
 
   return (

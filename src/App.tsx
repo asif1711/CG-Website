@@ -38,6 +38,7 @@ const OrgChart = ((import.meta as any).env?.DEV)
 import OurTeamsPage from "./OurTeamsPage";
 import OurPeoplePage from "./OurPeoplePage";
 import TeamDetailPage from "./TeamDetailPage";
+import { resolveTeamFromLocation, navigateToOurPeopleIndex } from "./components/Teams/teamRouting";
 import HrDashboardPage from "./components/HRDashboard/HrDashboardPage";
 import BookPDSessionPage from "./components/BookPDSession/BookPDSessionPage";
 import RPLConsultationPage from "./components/RPLConsultation/RPLConsultationPage";
@@ -1736,10 +1737,12 @@ export default function App() {
   }, []);
 
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [currentSearch, setCurrentSearch] = useState(window.location.search);
 
   useEffect(() => {
     const handleLocationChange = () => {
       setCurrentPath(window.location.pathname);
+      setCurrentSearch(window.location.search);
       setCurrentHash(window.location.hash);
       const isTeamHash = [
         '#org-chart', 
@@ -1774,24 +1777,15 @@ export default function App() {
     };
   }, []);
 
-  const teamSlugs = [
-    '/our-people/learning-team',
-    '/our-people/consultant-team',
-    '/our-people/human-strategy-team',
-    '/our-people/assistant-team',
-    '/our-people/operational-team',
-    '/our-people/marketing-team'
-  ];
-
   // Robust path normalization (strips trailing slashes and query strings for comparison)
   const normalizedCurrentPath = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
 
-  const isTeamDetailPage = teamSlugs.some(
-    (slug) => {
-      const normalizedSlug = slug.replace(/\/+$/, '');
-      return normalizedCurrentPath === normalizedSlug;
-    }
+  const activeSubteam = resolveTeamFromLocation(
+    currentPath,
+    currentSearch,
+    currentHash
   );
+  const isTeamDetailPage = Boolean(activeSubteam);
 
   const isOrgChartPage = ((import.meta as any).env?.DEV) && currentHash === '#org-chart';
   const isHrDashboardPage = 
@@ -1874,21 +1868,17 @@ export default function App() {
                 <OrgChart onBack={() => { window.location.hash = "#our-people"; }} />
               </React.Suspense>
             </motion.div>
-          ) : isTeamDetailPage ? (
+          ) : isTeamDetailPage && activeSubteam ? (
             <motion.div
-              key={`team-detail-${currentPath}`}
+              key={`team-detail-${activeSubteam.id}`}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.35, ease: 'easeOut' }}
             >
               <TeamDetailPage 
-                slug={currentPath} 
-                onNavigateBack={() => {
-                  window.history.pushState({}, '', '/our-people');
-                  window.dispatchEvent(new Event('popstate'));
-                  window.scrollTo({ top: 0, behavior: 'instant' });
-                }}
+                slug={activeSubteam.slug} 
+                onNavigateBack={navigateToOurPeopleIndex}
               />
             </motion.div>
           ) : isRplConsultationPage ? (
