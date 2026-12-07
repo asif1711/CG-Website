@@ -1,4 +1,7 @@
-@import "tailwindcss" source(".");
+@layer properties, theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(".");
 
 @theme {
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
@@ -11,11 +14,154 @@
   --color-primary-dark: #021e3d;
 }
 
-/* Keep standard browser default scrollbar on the Gallery page */
-html,
-body,
-#cg-gallery-page,
-#cg-gallery-page * {
-  scrollbar-width: auto;
-  scrollbar-color: auto;
+/* ==========================================================================
+   Scoped Baseline Reset & WordPress / Elementor Isolation
+   Strictly scoped to #cg-gallery-root.cg-gallery-app — zero global leakage.
+   Uses :where() so baseline rules stay at (1,1,0) while scoped utilities win
+   cleanly at (1,2,0)+ without !important declarations.
+   ========================================================================== */
+@layer base {
+  #cg-gallery-root.cg-gallery-app {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    color: #ffffff;
+    background-color: #02152b;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(*),
+  #cg-gallery-root.cg-gallery-app :where(*)::before,
+  #cg-gallery-root.cg-gallery-app :where(*)::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: currentColor;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(section, article, div, header, footer, main, nav, aside) {
+    margin: 0;
+    padding: 0;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    font-style: normal;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+    text-decoration: none;
+    color: inherit;
+    background-color: transparent;
+    border: 0;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(p, blockquote, figure, dl, dd) {
+    margin: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(ul, ol, menu) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(a, a:visited, a:hover, a:focus, a:active) {
+    color: inherit;
+    text-decoration: none;
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(button, input, select, optgroup, textarea) {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: transparent;
+    background-image: none;
+    border: 0 solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    text-transform: none;
+    text-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(button:hover, button:focus, button:active) {
+    color: inherit;
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(button, [role="button"]) {
+    cursor: pointer;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(img, svg, video, canvas, audio, iframe, embed, object) {
+    display: block;
+    vertical-align: middle;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(img, video) {
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where(table) {
+    border-collapse: collapse;
+    border-color: inherit;
+    text-indent: 0;
+  }
+
+  #cg-gallery-root.cg-gallery-app :where([hidden]:not([hidden="until-found"])) {
+    display: none;
+  }
 }

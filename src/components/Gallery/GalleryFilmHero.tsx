@@ -283,7 +283,7 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
       aria-label="Photo Gallery Film Reel"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="relative w-full h-[320vh] bg-[#02152B] text-white select-none outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800]"
+      className="relative overflow-visible w-full h-[320vh] bg-[#02152B] text-white select-none outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800]"
     >
       {/* Sticky full-viewport film stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center py-10 sm:py-14">

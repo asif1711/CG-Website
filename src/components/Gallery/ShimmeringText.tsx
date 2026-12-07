@@ -45,8 +45,8 @@ export const ShimmeringText: React.FC<ShimmeringTextProps> = ({
       className={`relative inline-block [perspective:500px] ${className}`}
       style={
         {
-          '--color': color,
-          '--shimmering-color': shimmeringColor,
+          '--cg-gallery-shimmer-base': color,
+          '--cg-gallery-shimmer-highlight': shimmeringColor,
           color,
         } as React.CSSProperties
       }

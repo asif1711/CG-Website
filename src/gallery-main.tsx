@@ -57,9 +57,14 @@ export function initCgGallery(): boolean {
 
   mountElement.dataset.cgGalleryInitialized = 'true';
 
+  const hasExternalRootId = mountElement.id === 'cg-gallery-root';
+  if (hasExternalRootId) {
+    mountElement.classList.add('cg-gallery-app');
+  }
+
   createRoot(mountElement).render(
     <StrictMode>
-      <GalleryPage />
+      <GalleryPage hasExternalRootId={hasExternalRootId} />
     </StrictMode>,
   );
 

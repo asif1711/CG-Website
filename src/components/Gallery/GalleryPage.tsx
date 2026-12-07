@@ -122,7 +122,13 @@ const GalleryAlbumSection: React.FC<GalleryAlbumSectionProps> = ({ album }) => {
   );
 };
 
-export const GalleryPage: React.FC = () => {
+export interface GalleryPageProps {
+  hasExternalRootId?: boolean;
+}
+
+export const GalleryPage: React.FC<GalleryPageProps> = ({
+  hasExternalRootId = false,
+}) => {
   const handleSelectAlbum = (albumId: string) => {
     const target = document.getElementById(`gallery-album-${albumId}`);
     if (target) {
@@ -130,7 +136,7 @@ export const GalleryPage: React.FC = () => {
     }
   };
 
-  return (
+  const innerContent = (
     <div
       id="cg-gallery-body"
       className="w-full bg-[#02152B] font-sans antialiased text-white selection:bg-[#FFB800] selection:text-[#042F61]"
@@ -147,6 +153,16 @@ export const GalleryPage: React.FC = () => {
           <GalleryAlbumSection key={album.id} album={album} />
         ))}
       </div>
+    </div>
+  );
+
+  if (hasExternalRootId) {
+    return innerContent;
+  }
+
+  return (
+    <div id="cg-gallery-root" className="cg-gallery-app">
+      {innerContent}
     </div>
   );
 };
