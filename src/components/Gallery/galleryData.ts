@@ -1,4 +1,4 @@
-import annualLunch2026Cover from '../../assets/images/annual_lunch_2026_cover_1796621002329.jpg';
+import annualLunch2026Cover from '../../assets/images/annual_lunch_2026_cover_1796621002329.webp';
 
 export interface GalleryAlbum {
   id: string;

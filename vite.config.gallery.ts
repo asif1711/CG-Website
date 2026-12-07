@@ -105,6 +105,7 @@ function isolateGalleryCss(rawCss: string): string {
   // Unwrap @layer blocks into exact Tailwind cascade order (properties -> theme -> base -> components -> utilities)
   // so unlayered WordPress/Elementor CSS cannot override gallery utilities via CSS Cascade Layers.
   const buckets: Record<string, ChildNode[]> = {
+    atImport: [],
     properties: [],
     theme: [],
     base: [],
@@ -116,6 +117,11 @@ function isolateGalleryCss(rawCss: string): string {
 
   sourceRoot.each((node) => {
     if (node.type === 'comment') {
+      return;
+    }
+
+    if (node.type === 'atrule' && node.name === 'import') {
+      buckets.atImport.push(node.clone());
       return;
     }
 
@@ -148,6 +154,8 @@ function isolateGalleryCss(rawCss: string): string {
     }
   };
 
+  // @import rules (e.g., Google Fonts) MUST come first per CSS spec
+  appendNodes(buckets.atImport);
   for (const layerName of LAYER_ORDER) {
     appendNodes(buckets[layerName]);
   }
@@ -211,11 +219,16 @@ export default defineConfig({
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
+  esbuild: {
+    drop: ['console', 'debugger'],
+    legalComments: 'none',
+  },
   build: {
     outDir: 'dist-gallery',
     emptyOutDir: true,
+    minify: 'esbuild',
     cssCodeSplit: false,
-    assetsInlineLimit: 1024 * 1024,
+    assetsInlineLimit: 256 * 1024,
     lib: {
       entry: resolve(__dirname, 'src/gallery-main.tsx'),
       name: 'CgGalleryApp',

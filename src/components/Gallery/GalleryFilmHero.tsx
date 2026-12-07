@@ -86,8 +86,8 @@ const FilmSlide: React.FC<FilmSlideProps> = ({
 
   const filter = useTransform(smoothProgress, (p) => {
     const abs = Math.abs(index - p);
-    const brightness = Math.max(0.42, 1 - abs * 0.38);
-    return `brightness(${brightness.toFixed(2)})`;
+    const saturate = Math.max(0.6, 1 - abs * 0.28);
+    return `saturate(${saturate.toFixed(2)})`;
   });
 
   const zIndex = useTransform(smoothProgress, (p) => {
@@ -129,8 +129,8 @@ const FilmSlide: React.FC<FilmSlideProps> = ({
           }
         }
       }}
-      className={`absolute w-[84vw] sm:w-[70vw] md:w-[62vw] lg:w-[54vw] max-w-[820px] aspect-[16/9] rounded-xl sm:rounded-2xl overflow-hidden bg-[#042F61] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75)] cursor-pointer will-change-transform ${
-        isCenter ? 'ring-1 ring-white/25' : 'ring-1 ring-white/5'
+      className={`absolute w-[84vw] sm:w-[70vw] md:w-[62vw] lg:w-[54vw] max-w-[820px] aspect-[16/9] rounded-xl sm:rounded-2xl overflow-hidden bg-[#042F61] shadow-[0_24px_60px_-15px_rgba(4,47,97,0.32)] cursor-pointer will-change-transform ${
+        isCenter ? 'ring-1 ring-[#042F61]/15' : 'ring-1 ring-[#042F61]/5'
       }`}
     >
       {!isFailed ? (
@@ -283,14 +283,14 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
       aria-label="Photo Gallery Film Reel"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="relative overflow-visible w-full h-[320vh] bg-[#02152B] text-white select-none outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800]"
+      className="relative overflow-visible w-full h-[320vh] bg-[#F1F8FF] text-[#042F61] select-none outline-none focus-visible:ring-2 focus-visible:ring-[#042F61]"
     >
       {/* Sticky full-viewport film stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center py-10 sm:py-14">
-        {/* Subtle brand navy ambient depth */}
+        {/* Subtle brand blue ambient depth over #F1F8FF */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(6,64,130,0.48)_0%,rgba(4,47,97,0.22)_46%,rgba(2,21,43,1)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(4,47,97,0.09)_0%,rgba(4,47,97,0.03)_48%,rgba(241,248,255,0)_100%)]"
         />
 
         <div className="relative z-10 w-full">
@@ -300,13 +300,13 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
               <ShimmeringText
                 text="Gallery"
                 duration={1.5}
-                color="rgba(255, 255, 255, 0.48)"
-                shimmeringColor="#FFFFFF"
+                color="rgba(4, 47, 97, 0.45)"
+                shimmeringColor="#042F61"
               />
             </h1>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs sm:text-sm font-medium text-white/60 tabular-nums tracking-wider">
+              <span className="text-xs sm:text-sm font-semibold text-[#042F61]/65 tabular-nums tracking-wider">
                 {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
               </span>
               <div className="flex items-center gap-2">
@@ -314,7 +314,7 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
                   type="button"
                   onClick={stepPrev}
                   aria-label="Previous gallery item"
-                  className="w-10 h-10 rounded-full border border-white/20 bg-white/5 hover:bg-[#FFB800] hover:border-[#FFB800] text-white hover:text-[#042F61] flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800]"
+                  className="w-10 h-10 rounded-full border border-[#042F61]/20 bg-white/90 hover:bg-[#FFB800] hover:border-[#FFB800] text-[#042F61] hover:text-[#042F61] shadow-sm flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61]"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -322,7 +322,7 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
                   type="button"
                   onClick={stepNext}
                   aria-label="Next gallery item"
-                  className="w-10 h-10 rounded-full border border-white/20 bg-white/5 hover:bg-[#FFB800] hover:border-[#FFB800] text-white hover:text-[#042F61] flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800]"
+                  className="w-10 h-10 rounded-full border border-[#042F61]/20 bg-white/90 hover:bg-[#FFB800] hover:border-[#FFB800] text-[#042F61] hover:text-[#042F61] shadow-sm flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61]"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -342,21 +342,21 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
             {/* Subtle top & bottom film-strip guide hairlines */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent z-30"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#042F61]/15 to-transparent z-30"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent z-30"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#042F61]/15 to-transparent z-30"
             />
 
-            {/* Soft left & right edge vignettes to blend back cards seamlessly */}
+            {/* Soft left & right edge vignettes to blend back cards seamlessly into #F1F8FF */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-r from-[#02152B] via-[#02152B]/75 to-transparent z-30"
+              className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-r from-[#F1F8FF] via-[#F1F8FF]/80 to-transparent z-30"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-l from-[#02152B] via-[#02152B]/75 to-transparent z-30"
+              className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-l from-[#F1F8FF] via-[#F1F8FF]/80 to-transparent z-30"
             />
 
             {albums.map((album, idx) => (
@@ -386,10 +386,10 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
                   onClick={() => scrollToIndex(idx)}
                   aria-label={`Show ${album.title}`}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800] ${
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61] ${
                     isActive
-                      ? 'w-10 bg-[#FFB800]'
-                      : 'w-2.5 bg-white/25 hover:bg-white/50'
+                      ? 'w-10 bg-[#042F61]'
+                      : 'w-2.5 bg-[#042F61]/25 hover:bg-[#042F61]/50'
                   }`}
                 />
               );
