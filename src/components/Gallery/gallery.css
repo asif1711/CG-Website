@@ -1,0 +1,21 @@
+@import "tailwindcss" source(".");
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-accent: "Space Grotesk", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-space: "Space Grotesk", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #042F61;
+  --color-accent: #FFB800;
+  --color-primary-light: #064082;
+  --color-primary-dark: #021e3d;
+}
+
+/* Keep standard browser default scrollbar on the Gallery page */
+html,
+body,
+#cg-gallery-page,
+#cg-gallery-page * {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
