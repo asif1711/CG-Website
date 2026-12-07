@@ -1,10 +1,9 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   motion,
-  useScroll,
+  useMotionValue,
   useSpring,
   useTransform,
-  useMotionValueEvent,
   useReducedMotion,
   type MotionValue,
   type PanInfo,
@@ -43,7 +42,7 @@ const FilmSlide: React.FC<FilmSlideProps> = ({
 }) => {
   const isCenter = index === activeIndex;
 
-  // Continuous coverflow transforms driven by scroll progress
+  // Smooth spring coverflow transforms driven by activeIndex
   const x = useTransform(smoothProgress, (p) => {
     const offset = index - p;
     const abs = Math.abs(offset);
@@ -63,17 +62,15 @@ const FilmSlide: React.FC<FilmSlideProps> = ({
     return Math.max(-30, Math.min(30, -offset * 24));
   });
 
-  // Steep falloff so flanking back cards blend seamlessly into the dark navy stage
+  // Steep falloff so flanking back cards blend seamlessly into #F1F8FF
   const opacity = useTransform(smoothProgress, (p) => {
     const abs = Math.abs(index - p);
     if (abs <= 0.12) return 1;
     if (abs <= 1) {
-      // Smoothly drop from 1.0 -> 0.26 for immediate left/right cards
       const t = (abs - 0.12) / 0.88;
       return 1 - t * 0.74;
     }
     if (abs <= 2) {
-      // Smoothly drop from 0.26 -> 0.06 for outer back cards
       const t = abs - 1;
       return 0.26 - t * 0.2;
     }
@@ -192,74 +189,44 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
   albums,
   onSelectAlbum,
 }) => {
-  const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const count = albums.length;
-  const maxIndex = Math.max(1, count - 1);
 
-  // Scroll-linked progress across the sticky hero runway
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
-
-  const rawIndex = useTransform(scrollYProgress, [0, 1], [0, maxIndex]);
-  const smoothProgress = useSpring(rawIndex, {
+  const targetProgress = useMotionValue(0);
+  const smoothProgress = useSpring(targetProgress, {
     stiffness: prefersReducedMotion ? 1000 : 210,
     damping: prefersReducedMotion ? 100 : 30,
     mass: 0.45,
   });
 
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
-    const rounded = Math.max(0, Math.min(count - 1, Math.round(latest)));
-    setActiveIndex((prev) => (prev === rounded ? prev : rounded));
-  });
+  useEffect(() => {
+    targetProgress.set(activeIndex);
+  }, [activeIndex, targetProgress]);
 
-  // Scroll cleanly to the exact runway stop for any index (keeps scroll + nav buttons in sync)
-  const scrollToIndex = useCallback(
+  const goToIndex = useCallback(
     (targetIndex: number) => {
       const clamped = Math.max(0, Math.min(count - 1, targetIndex));
-      const el = sectionRef.current;
-      if (!el || typeof window === 'undefined') {
-        setActiveIndex(clamped);
-        return;
-      }
-
-      const rect = el.getBoundingClientRect();
-      const sectionTop = rect.top + window.scrollY;
-      const scrollableDistance = el.offsetHeight - window.innerHeight;
-
-      if (scrollableDistance > 20) {
-        const targetY = sectionTop + (clamped / maxIndex) * scrollableDistance;
-        window.scrollTo({
-          top: targetY,
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        });
-      } else {
-        setActiveIndex(clamped);
-      }
+      setActiveIndex(clamped);
     },
-    [count, maxIndex, prefersReducedMotion]
+    [count]
   );
 
   const stepPrev = useCallback(() => {
-    const nextIdx = activeIndex === 0 ? count - 1 : activeIndex - 1;
-    scrollToIndex(nextIdx);
-  }, [activeIndex, count, scrollToIndex]);
+    setActiveIndex((prev) => (prev === 0 ? count - 1 : prev - 1));
+  }, [count]);
 
   const stepNext = useCallback(() => {
-    const nextIdx = activeIndex === count - 1 ? 0 : activeIndex + 1;
-    scrollToIndex(nextIdx);
-  }, [activeIndex, count, scrollToIndex]);
+    setActiveIndex((prev) => (prev === count - 1 ? 0 : prev + 1));
+  }, [count]);
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.x < -45 || info.velocity.x < -300) {
-      if (activeIndex < count - 1) scrollToIndex(activeIndex + 1);
+      if (activeIndex < count - 1) goToIndex(activeIndex + 1);
     } else if (info.offset.x > 45 || info.velocity.x > 300) {
-      if (activeIndex > 0) scrollToIndex(activeIndex - 1);
+      if (activeIndex > 0) goToIndex(activeIndex - 1);
     }
   };
 
@@ -279,111 +246,98 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Photo Gallery Film Reel"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="relative overflow-visible w-full h-[320vh] bg-[#F1F8FF] text-[#042F61] select-none outline-none focus-visible:ring-2 focus-visible:ring-[#042F61]"
+      className="relative w-full overflow-hidden bg-[#F1F8FF] text-[#042F61] py-12 sm:py-16 lg:py-20 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#042F61]"
     >
-      {/* Sticky full-viewport film stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center py-10 sm:py-14">
-        {/* Subtle brand blue ambient depth over #F1F8FF */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(4,47,97,0.09)_0%,rgba(4,47,97,0.03)_48%,rgba(241,248,255,0)_100%)]"
-        />
+      {/* Subtle brand blue ambient depth over #F1F8FF */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(4,47,97,0.09)_0%,rgba(4,47,97,0.03)_48%,rgba(241,248,255,0)_100%)]"
+      />
 
-        <div className="relative z-10 w-full">
-          {/* Minimal Title & Fallback Nav Buttons */}
-          <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 mb-6 sm:mb-8 flex items-end justify-between gap-4">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-balance">
-              <ShimmeringText
-                text="Gallery"
-                duration={1.5}
-                color="rgba(4, 47, 97, 0.45)"
-                shimmeringColor="#042F61"
-              />
-            </h1>
+      <div className="relative z-10 w-full">
+        {/* Minimal Title & Counter */}
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 mb-6 sm:mb-8 flex items-end justify-between gap-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-balance">
+            <ShimmeringText
+              text="Gallery"
+              duration={1.5}
+              color="rgba(4, 47, 97, 0.45)"
+              shimmeringColor="#042F61"
+            />
+          </h1>
 
-            <div className="flex items-center gap-3">
-              <span className="text-xs sm:text-sm font-semibold text-[#042F61]/65 tabular-nums tracking-wider">
-                {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={stepPrev}
-                  aria-label="Previous gallery item"
-                  className="w-10 h-10 rounded-full border border-[#042F61]/20 bg-white/90 hover:bg-[#FFB800] hover:border-[#FFB800] text-[#042F61] hover:text-[#042F61] shadow-sm flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61]"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={stepNext}
-                  aria-label="Next gallery item"
-                  className="w-10 h-10 rounded-full border border-[#042F61]/20 bg-white/90 hover:bg-[#FFB800] hover:border-[#FFB800] text-[#042F61] hover:text-[#042F61] shadow-sm flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61]"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-          </div>
+          <span className="text-xs sm:text-sm font-semibold text-[#042F61]/65 tabular-nums tracking-wider">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+          </span>
+        </div>
 
-          {/* Widescreen 3D Scroll-Driven Film Coverflow Stage */}
-          <motion.div
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.12}
-            onDragEnd={handleDragEnd}
-            className="relative w-full h-[250px] sm:h-[360px] md:h-[430px] lg:h-[500px] flex items-center justify-center cursor-grab active:cursor-grabbing"
-            style={{ perspective: 1300 }}
+        {/* Widescreen 3D Film Coverflow Stage */}
+        <motion.div
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.12}
+          onDragEnd={handleDragEnd}
+          className="relative w-full h-[250px] sm:h-[360px] md:h-[430px] lg:h-[500px] flex items-center justify-center cursor-grab active:cursor-grabbing"
+          style={{ perspective: 1300 }}
+        >
+          {/* Subtle top & bottom film-strip guide hairlines */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#042F61]/15 to-transparent z-30"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#042F61]/15 to-transparent z-30"
+          />
+
+          {/* Soft left & right edge vignettes to blend back cards seamlessly into #F1F8FF */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-r from-[#F1F8FF] via-[#F1F8FF]/80 to-transparent z-30"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-l from-[#F1F8FF] via-[#F1F8FF]/80 to-transparent z-30"
+          />
+
+          {albums.map((album, idx) => (
+            <FilmSlide
+              key={album.id}
+              album={album}
+              index={idx}
+              activeIndex={activeIndex}
+              smoothProgress={smoothProgress}
+              prefersReducedMotion={prefersReducedMotion}
+              isFailed={Boolean(failedImages[album.id])}
+              onImageError={handleImageError}
+              onFocusIndex={goToIndex}
+              onSelectAlbum={onSelectAlbum}
+            />
+          ))}
+        </motion.div>
+
+        {/* Bottom Controls — Nav Arrows on Each Side + Centered Indicator Track */}
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 mt-6 sm:mt-8 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={stepPrev}
+            aria-label="Previous gallery item"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#042F61]/20 bg-white/90 hover:bg-[#FFB800] hover:border-[#FFB800] text-[#042F61] hover:text-[#042F61] shadow-sm flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61]"
           >
-            {/* Subtle top & bottom film-strip guide hairlines */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#042F61]/15 to-transparent z-30"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#042F61]/15 to-transparent z-30"
-            />
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-            {/* Soft left & right edge vignettes to blend back cards seamlessly into #F1F8FF */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-r from-[#F1F8FF] via-[#F1F8FF]/80 to-transparent z-30"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 lg:w-44 bg-gradient-to-l from-[#F1F8FF] via-[#F1F8FF]/80 to-transparent z-30"
-            />
-
-            {albums.map((album, idx) => (
-              <FilmSlide
-                key={album.id}
-                album={album}
-                index={idx}
-                activeIndex={activeIndex}
-                smoothProgress={smoothProgress}
-                prefersReducedMotion={prefersReducedMotion}
-                isFailed={Boolean(failedImages[album.id])}
-                onImageError={handleImageError}
-                onFocusIndex={scrollToIndex}
-                onSelectAlbum={onSelectAlbum}
-              />
-            ))}
-          </motion.div>
-
-          {/* Minimal Film Scrub Track (clickable fallback) */}
-          <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 mt-6 sm:mt-8 flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             {albums.map((album, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <button
                   key={album.id}
                   type="button"
-                  onClick={() => scrollToIndex(idx)}
+                  onClick={() => goToIndex(idx)}
                   aria-label={`Show ${album.title}`}
                   aria-current={isActive ? 'true' : undefined}
                   className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61] ${
@@ -395,6 +349,15 @@ export const GalleryFilmHero: React.FC<GalleryFilmHeroProps> = ({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={stepNext}
+            aria-label="Next gallery item"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#042F61]/20 bg-white/90 hover:bg-[#FFB800] hover:border-[#FFB800] text-[#042F61] hover:text-[#042F61] shadow-sm flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#042F61]"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </div>
     </section>
