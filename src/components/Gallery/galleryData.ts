@@ -1,4 +1,4 @@
-import annualLunch2026Cover from '../../assets/images/annual_lunch_2026_cover_1796621002329.webp';
+
 
 export interface GalleryAlbum {
   id: string;
@@ -15,7 +15,7 @@ export const GALLERY_ALBUMS: GalleryAlbum[] = [
     index: '01',
     title: 'Annual Lunch 2026',
     url: 'https://photos.app.goo.gl/M88V3b5oPeY6cksV9',
-    image: annualLunch2026Cover,
+    image: 'https://storage.googleapis.com/mycg-intranet/assets/annual%20lunch%202026.webp',
     imagePosition: 'object-center',
   },
   {
