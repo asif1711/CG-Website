@@ -15,9 +15,14 @@ import {
   X
 } from 'lucide-react';
 import { EMPLOYEES_FLAT_DATA, getInitials } from './orgData';
-import { EMPLOYEE_IMAGE_SCALE, getEmployeeImageScale } from './employeeScaleConfig';
+import {
+  DEFAULT_EMPLOYEE_IMAGE_SCALE,
+  EMPLOYEE_IMAGE_SCALE,
+  getEmployeeImageScale,
+  getEmployeeImageOffsetY,
+} from './employeeScaleConfig';
 
-export { EMPLOYEE_IMAGE_SCALE, getEmployeeImageScale };
+export { EMPLOYEE_IMAGE_SCALE, getEmployeeImageScale, getEmployeeImageOffsetY };
 
 interface WordPressTeamMember {
   id: number | string;
@@ -43,6 +48,7 @@ interface TeamMemberDisplay {
   motto?: string;
   image_url?: string;
   image_scale?: number;
+  image_offset_y?: number;
   avatar?: string;
   office?: string;
   email?: string;
@@ -58,7 +64,8 @@ interface TeamMemberCardProps {
 
 const TeamMemberCard: React.FC<TeamMemberCardProps> = ({ emp, index, onSelect }) => {
   const RoleIcon = getRoleIcon(emp.position, emp.team);
-  const scaleFactor = emp.image_scale ?? 1.0;
+  const scaleFactor = emp.image_scale ?? DEFAULT_EMPLOYEE_IMAGE_SCALE;
+  const offsetY = emp.image_offset_y ?? 0;
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     let origin: 'left' | 'center' | 'right' = 'center';
@@ -123,7 +130,9 @@ const TeamMemberCard: React.FC<TeamMemberCardProps> = ({ emp, index, onSelect })
                 alt={emp.name}
                 className="h-full w-auto max-w-[85%] sm:max-w-[80%] object-contain object-bottom filter drop-shadow-2xl transition-transform duration-300"
                 style={{
-                  transform: `scale(${scaleFactor})`,
+                  transform: offsetY
+                    ? `translateY(${offsetY}px) scale(${scaleFactor})`
+                    : `scale(${scaleFactor})`,
                   transformOrigin: 'center bottom'
                 }}
                 loading="lazy"
@@ -270,6 +279,7 @@ export default function TeamDetailPage({ slug, onNavigateBack }: TeamDetailPageP
         motto: member.motto,
         image_url: member.image_url || undefined,
         image_scale: getEmployeeImageScale(member),
+        image_offset_y: getEmployeeImageOffsetY(member),
         avatar: getInitials(member.name),
         show: member.show
       }));
@@ -305,6 +315,7 @@ export default function TeamDetailPage({ slug, onNavigateBack }: TeamDetailPageP
         phone: emp.phone,
         avatar: emp.avatar || getInitials(emp.name),
         image_scale: getEmployeeImageScale(emp),
+        image_offset_y: getEmployeeImageOffsetY(emp),
         show: true
       }));
   }, [team.id, team.name, wpMembers]);
